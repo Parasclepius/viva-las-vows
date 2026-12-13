@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viva Las Vows</title>
+<meta name="claude:search" content="A phone-friendly Las Vegas trip app with three modes: cheap eats, entertainment and a one-day walking loop. Pick the casino you are standing in and how far you will walk, then a cuisine or a genre (shows, comedy, magic, free sights, exhibits, rides, animals), and it lists the closest or cheapest options with prices, locations and rough walking times. Sort and set a price range, see which deals are running now, try a demo mode, and plan a daily food budget. Like a pocket Vegas guidebook.">
+<style>
+@font-face{font-family:Bungee;src:url(fonts/bungee.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Work Sans";src:url(fonts/worksans.woff2) format("woff2");font-weight:400 700;font-display:swap}
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7ee,#1a0f14);--ink:light-dark(#1d1218,#fbeee6);--mute:light-dark(#6b5560,#c9b3bb);
+--card:light-dark(#ffffff,#27171f);--line:light-dark(#efdccf,#3d2732);
+--red:#d6213a;--gold:#ffc23d;--teal:light-dark(#0b7880,#5cc9cf);--chip:light-dark(#fde9d7,#33202a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:20px max(4vw,16px)}
+.wrap{max-width:860px;margin:0 auto}
+header{background:var(--red);color:#fff;padding-bottom:26px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:8px;background:radial-gradient(circle,var(--gold) 2.6px,transparent 3.2px) 0 0/16px 8px repeat-x}
+h1{font:400 clamp(30px,8vw,48px)/1.05 Bungee,Impact,sans-serif;margin:6px 0 8px}
+header p{margin:0;max-width:60ch;opacity:.95}
+h2{font:700 20px/1.2 "Work Sans",sans-serif;margin:0 0 10px}
+.lbl{font-size:14px;font-weight:600;color:var(--mute);margin:16px 0 8px}
+select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1 1 150px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+.chips button,.seg button{flex:none;border:2px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:light-dark(#fff,#0f1a1b)}
+.seg{display:flex;gap:6px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#list{display:grid;gap:10px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px}
+.card h3{margin:0;font-size:18px;line-height:1.25}
+.price{grid-row:span 2;align-self:start;text-align:right;font:400 22px/1 Bungee,Impact,sans-serif;color:var(--red)}
+.price small{display:block;font:500 13px/1.3 "Work Sans",sans-serif;color:var(--mute);margin-top:4px}
+.where{color:var(--mute);font-size:15px}
+.walk{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:6px;font-size:14px}
+.walk .m{font-weight:700;color:var(--teal)}
+.walk a{color:var(--teal);font-weight:600}
+.what{grid-column:1/-1;margin:6px 0 0}
+.note{grid-column:1/-1;font-size:14px;color:var(--mute);margin:4px 0 0}
+.tag{display:inline-block;font-size:13px;font-weight:600;background:var(--chip);border-radius:6px;padding:1px 7px}
+.empty{padding:20px;text-align:center;color:var(--mute);background:var(--card);border-radius:14px}
+#budget{background:var(--teal);color:light-dark(#fff,#0f1a1b);margin-top:28px}
+#budget h2{font:400 26px/1.1 Bungee,Impact,sans-serif}
+#budget input{background:light-dark(#fff,#0f1a1b);color:var(--ink);border-color:transparent}
+#budget label{font-size:14px;font-weight:600}
+.big{font:400 clamp(36px,10vw,56px)/1 Bungee,Impact,sans-serif;color:var(--gold);margin:14px 0 4px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.bars{display:grid;gap:6px;margin-top:14px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px}
+.bar i{display:block;height:16px;border-radius:4px;background:var(--gold)}
+.bar .t{height:16px;border-radius:4px;background:rgba(255,255,255,.2)}
+.tips{margin-top:26px}
+.tips ul{padding-left:20px;margin:0}
+.tips li{margin-bottom:6px}
+#clock{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:14px;font-size:15px}
+#clock button,#demo button{border:2px solid #fff;background:transparent;color:#fff;border-radius:999px;padding:8px 14px;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+#demo{background:var(--gold);color:#1d1218}
+#demo[hidden]{display:none}
+#demo button{border-color:#1d1218;color:#1d1218}
+#demo button.pri{background:#1d1218;color:var(--gold)}
+#demo select,#demo input{background:#fff;color:#1d1218;border-color:transparent}
+#demo .row>*{flex:1 1 140px}
+#scn{margin:10px 0 0;font-weight:600}
+.badge{font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--teal);color:light-dark(#fff,#0f1a1b)}
+.badge.off{background:var(--chip);color:var(--mute)}
+.card.off{opacity:.62}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:16px;max-width:460px}
+.modes button{border:2px solid #fff;background:transparent;color:#fff;border-radius:10px;min-height:48px;font:400 17px/1 Bungee,Impact,sans-serif;cursor:pointer}
+.modes button[aria-pressed=true]{background:#fff;color:var(--red)}
+.ghost{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;min-height:44px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+.steps{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.steps .tm{font-weight:700;color:var(--red);font-size:15px}
+.steps h3{margin:0;font-size:17px}
+.steps p{margin:2px 0 0;font-size:15px}
+.steps li.ph{display:block;border:0;padding:16px 0 4px;font:400 18px/1.1 Bungee,Impact,sans-serif;color:var(--teal)}
+.steps .go{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+#walk a{color:var(--teal)}
+.must{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:12px}
+.must div{background:var(--chip);border-radius:10px;padding:10px 12px;font-size:15px}
+.must b{display:block}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.note{font-size:14px;color:var(--mute)}
+[hidden]{display:none!important}
+footer{font-size:13px;color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}}
+footer a{color:var(--teal)}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Viva Las Vows</h1>
+<p>A pocket guide to the Las Vegas Strip. Pick where you are and what you're in the mood for. Prices are per person before tax and tip, checked against late-2026 sources.</p>
+<nav class="modes" role="group" aria-label="Mode"><button data-m="eat">Eats</button><button data-m="fun">Fun</button><button data-m="walk">Walk</button></nav>
+<div id="clock"><span id="clock-t">Vegas time</span><button id="demo-on">Try demo mode</button></div>
+</div>
+</header>
+
+<section id="demo" class="band" hidden aria-label="Demo mode">
+<div class="wrap">
+<h2>Demo mode</h2>
+<p style="margin:0 0 6px">Pretend you're on the Strip. Set a day and time, or step through sample moments. Deals that wouldn't be running get greyed out and drop to the bottom.</p>
+<div class="row">
+<div><label for="d-day">Day</label><select id="d-day"><option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></div>
+<div><label for="d-time">Time</label><input id="d-time" type="time" value="15:30"></div>
+</div>
+<p id="scn"></p>
+<div class="row" style="margin-top:10px">
+<button id="d-next" class="pri">Next sample moment</button>
+<button id="d-off">Exit demo</button>
+</div>
+</div>
+</section>
+
+<main class="band" style="padding-top:14px">
+<div class="wrap" id="browse">
+<div class="row">
+<div><div class="lbl"><label for="near">1. I'm at</label></div><select id="near"></select></div>
+<div style="flex:0 1 auto;align-self:end"><button id="gps" class="ghost">Use my location</button></div>
+<p id="gpsmsg" class="note" style="flex-basis:100%;margin:0"></p>
+<div><div class="lbl"><label for="maxw">Within</label></div><select id="maxw"><option value="10">10 min walk</option><option value="20">20 min walk</option><option value="30">30 min walk</option><option value="999">Anywhere</option></select></div>
+<div><div class="lbl"><label for="sort">Sort by</label></div><select id="sort"><option value="walk">Closest first</option><option value="price">Cheapest first</option><option value="pricey">Priciest first</option><option value="name">Name A–Z</option></select></div>
+</div>
+
+<div class="lbl" id="cuil">2. What sounds good?</div>
+<div class="chips" id="chips" role="group" aria-labelledby="cuil"></div>
+
+<div class="row" style="margin-top:8px">
+<div><label class="lbl" for="pmin" style="display:block;margin:6px 0">Low price ($)</label><input id="pmin" type="number" inputmode="numeric" min="0" placeholder="Any"></div>
+<div><label class="lbl" for="pmax" style="display:block;margin:6px 0">High price ($)</label><input id="pmax" type="number" inputmode="numeric" min="0" placeholder="Any"></div>
+<div style="flex:0 1 auto"><button id="pclr" class="ghost">Clear prices</button></div>
+</div>
+<p id="count" class="note" style="margin:10px 0 0"></p>
+
+<div id="list" aria-live="polite"></div>
+</div>
+
+<div class="wrap" id="walk" hidden>
+<h2 style="font-size:24px;margin-top:4px">A full day on the Strip, starting and ending at Excalibur</h2>
+<p style="margin:0 0 6px">Excalibur to Excalibur, about 9 a.m. to 11:30 p.m. Morning goes north up the east side while it's cool. The afternoon comes south down the west side, mostly indoors and on free trams. Two rideshares cover the night.</p>
+<div class="must" id="must"></div>
+<ol class="steps" id="steps"></ol>
+<h2 style="margin-top:24px">Free transit on the loop</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Ride</th><th>Stops</th><th>Hours</th></tr></thead><tbody>
+<tr><td>Mandalay Bay Tram</td><td>Excalibur, Luxor, Mandalay Bay (southbound skips Luxor)</td><td>10 a.m.–midnight</td></tr>
+<tr><td>Aria Express Tram</td><td>Park MGM, Crystals/Aria, Bellagio</td><td>8 a.m.–2 a.m.</td></tr>
+</tbody></table></div>
+<p class="note">The Monorail runs along the east side, but it isn't free.</p>
+</div>
+</main>
+
+<section id="budget" class="band">
+<div class="wrap">
+<h2>Daily food budget</h2>
+<div class="row">
+<div><label for="b-total">Total food budget ($)</label><input id="b-total" type="number" inputmode="numeric" value="2000" min="0"></div>
+<div><label for="b-vdays">Days in Vegas</label><input id="b-vdays" type="number" inputmode="numeric" value="10" min="1"></div>
+<div><label for="b-tdays">Travel days (both ways)</label><input id="b-tdays" type="number" inputmode="numeric" value="5" min="0"></div>
+<div><label for="b-tday">Food per travel day ($)</label><input id="b-tday" type="number" inputmode="numeric" value="50" min="0"></div>
+<div><label for="b-free">Meals covered by others ($ value)</label><input id="b-free" type="number" inputmode="numeric" value="0" min="0"></div>
+</div>
+<div class="big" id="b-out">$175</div>
+<div id="b-sub">per day for the two of you in Vegas</div>
+<div class="bars" id="b-bars"></div>
+<p id="b-note" style="margin:12px 0 0;font-size:15px"></p>
+</div>
+</section>
+
+<section class="band tips" id="tips">
+<div class="wrap">
+<h2>Stretch the budget</h2>
+<ul>
+<li>Add about 8.4% Clark County sales tax to every price here, plus a tip at sit-down places.</li>
+<li>Buy water, breakfast bars and drinks at CVS, Walgreens or ABC Stores on the Strip. A $8 hotel-shop water adds up fast.</li>
+<li>The best deals are time-limited (happy hours, weekday lunch, morning specials). They're noted on each card.</li>
+<li>Food courts at Excalibur, MGM Grand, Horseshoe and the Venetian are the reliable fallback when nothing else is close.</li>
+<li>Walking times are rough, based on position along the Strip. Casinos are huge, so add 5 to 10 minutes to get in and out of one.</li>
+<li>Places close and prices change fast here. Tap Directions to see current hours before you walk over.</li>
+</ul>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+Sources, checked December 2026: <a href="https://lasvegasthenandnow.com/cheap-places-to-eat-on-the-las-vegas-strip/">Las Vegas Then and Now</a> (Oct 2026), <a href="https://www.vegasalways.com/cheap-eats-las-vegas-strip/">Vegas Always</a> (May 2026), <a href="https://www.casinos.com/us/news/cheap-eats-and-drinks-on-the-vegas-strip-3-beer-9-99-burgers-and-more-deals">Casinos.com deals</a> (Jun 2026), <a href="https://www.casinos.com/us/news/guide-to-las-vegas-casino-food-halls-and-food-courts">Casinos.com food halls</a> (Jul 2026), <a href="https://lasvegasweekly.com/dining/2026/jan/29/cheap-eats-tasty-affordable-food-las-vegas">Las Vegas Weekly</a> (Jan 2026), <a href="https://neon.reviewjournal.com/?p=3322293">Review-Journal</a> (Oct 2025), <a href="https://www.trvlogue.com/en/tacos-el-gordo-las-vegas">Trvlogue</a> (Oct 2026), <a href="https://lasvegaswonders.com/restaurants/famous-foods-street-eats/">Las Vegas Wonders</a> (Nov 2026), and Casino.org dining news for closures (Apr–Nov 2026). Entertainment: <a href="https://www.thingsvegas.com/guides/best-shows-las-vegas-guide/">ThingsVegas shows guide</a> (Nov 2026), <a href="https://lasvegaswonders.com/best-las-vegas-shows-under-50/">Las Vegas Wonders shows under $50</a> (Aug 2026), <a href="https://vegasalways.com/free-things-to-do-in-las-vegas">Vegas Always free things</a> (May 2026), <a href="https://www.vegas.com/attractions/thrill-rides-las-vegas/">Vegas.com rides</a>, <a href="https://feverup.com/en/las-vegas/exhibitions">Fever exhibitions</a>, <a href="https://lasvegas.artemuseum.com/visit">ARTE Museum</a>, <a href="https://thebettervacation.com/las-vegas/shark-reef-aquarium/amp/">Shark Reef</a> and <a href="https://thebettervacation.com/las-vegas/venetian-gondola-rides/">gondola</a> (Oct 2026), <a href="https://www.vegas4locals.com/free-things-to-do-in-las-vegas/fall-of-atlantis-show/">Fall of Atlantis</a> and <a href="https://www.vegas4locals.com/free-things-to-do-in-las-vegas/harbor-rainstorm/">Rain Show</a> (Jul 2026), <a href="https://www.circuscircus.com/free-circus-acts">Circus Circus</a>, <a href="https://area15.com/experiences/museum-of-ice-cream">AREA15</a>, <a href="https://en.wikipedia.org/wiki/FlyOver_in_Las_Vegas">FlyOver</a>. Show prices are "from" prices; shows come and go, so check before you book. "Est." means a chain price estimate, not a quoted price.
+</div>
+</footer>
+
+<script>
+{
+const SECS=[
+ {n:"South",r:"Mandalay Bay to Park MGM"},
+ {n:"Center-south",r:"Aria, Cosmo, PH, Bellagio, Paris, Horseshoe"},
+ {n:"Center-north",r:"Caesars, LINQ, Harrah's, Venetian, TI"},
+ {n:"North",r:"Wynn, Resorts World, Circus Circus, STRAT"}];
+const SPOTS=[
+ ["Mandalay Bay",0,0],["Luxor",.35,0],["Excalibur",.7,0],["New York-New York",.95,0],["MGM Grand",1,0],["Park MGM",1.2,0],
+ ["Aria",1.4,1],["Planet Hollywood",1.4,1],["Cosmopolitan",1.5,1],["Bellagio",1.65,1],["Paris",1.7,1],["Horseshoe",1.85,1],
+ ["Caesars Palace",2,2],["Flamingo",2.05,2],["LINQ",2.2,2],["Harrah's",2.35,2],["Treasure Island",2.5,2],["Venetian",2.55,2],["Palazzo",2.7,2],
+ ["Wynn",2.9,3],["Encore",3.05,3],["Resorts World",3.2,3],["Fontainebleau",3.35,3],["Circus Circus",3.35,3],["Sahara",3.65,3],["STRAT",4.1,3]];
+const CUI=[["all","Everything"],["mex","Mexican"],["bur","Burgers & dogs"],["piz","Pizza"],["ita","Italian"],["san","Sandwiches & deli"],["asi","Asian"],["chi","Chicken"],["brk","Breakfast"],["bar","Bar deals"],["swt","Sweets"],["oth","Other"]];
+// [name, where, section, strip position (mi from Mandalay Bay), miles off the Strip, cuisines, low price per person, price label, what to get, note, maps query]
+const E=[
+["Slice of Vegas","Mandalay Place (walkway to Luxor)",0,.15,0,"piz",7,"$6.45 slice","Cheese slice, toppings +50¢ each.","","Slice of Vegas Mandalay Place"],
+["BBQ Mexicana","Mandalay Bay",0,0,0,"mex brk",10,"$10+","Breakfast burrito $10; bowls and pulled pork tacos $14–16.","","BBQ Mexicana Mandalay Bay"],
+["Mandalay Bay food court","Mandalay Bay, casino level",0,.05,0,"piz asi san bur",12,"~$12–20","Bonanno's pizza, Pan Asian Express, Subway, Nathan's, Johnny Rockets.","Est.","Mandalay Bay food court"],
+["Luxor food court","Luxor",0,.35,0,"piz san bur chi",12,"~$12–20","Bonanno's pizza, LA Subs, Nathan's, Johnny Rockets, Original Chicken Tender.","Est.","Luxor food court Las Vegas"],
+["Public House","Luxor",0,.35,0,"bar bur",20,"$19.99","Burger plus a beer.","Mon, Thu, Fri only. Fries $4 extra.","Public House Luxor"],
+["Excalibur food court","Excalibur, lower level",0,.7,0,"mex chi san piz bur brk asi",10,"~$10–15","Del Taco, Popeyes, Jimmy John's, Pizza Hut, Fatburger, Pick Up Stix, Einstein Bros, Krispy Kreme. The cheapest all-round court on the south end.","Est.","Excalibur food court"],
+["Buca di Beppo","Excalibur",0,.7,0,"ita",11,"$10.99","Weekday lunch special.","Weekdays until 3 pm.","Buca di Beppo Excalibur"],
+["TAP Sports Bar","Excalibur",0,.7,0,"bar bur",20,"$19.99","Burger plus a 16 oz draft.","Mon, Thu, Fri. Fries $4 extra.","TAP Sports Bar Excalibur"],
+["Sirrico's Pizza","New York-New York",0,.95,0,"piz bar",8,"$7.75 slice","Cheese slice; slice plus a Busch Light $12.95.","","Sirrico's Pizza New York New York"],
+["Times Square Hot Dogs","New York-New York",0,.95,0,"bur",9,"under $10","Hot dogs; about $16 with chips and a drink.","","Times Square Hot Dogs New York New York Las Vegas"],
+["Nine Fine Irishmen","New York-New York",0,.95,0,"bar",7,"$7 bites","Bar bites $7, drinks $5 at happy hour.","Happy hour only.","Nine Fine Irishmen Las Vegas"],
+["Shake Shack","New York-New York (Park side)",0,.95,0,"bur",9,"~$6–12","Single ShackBurger from about $6, doubles about $8–9.","Listed May 2026; expect a bit more.","Shake Shack New York New York Las Vegas"],
+["NYNY food hall","New York-New York",0,.95,0,"san piz chi",12,"~$12–18","Capriotti's subs, New York pizza, WingZone.","Est.","New York New York food hall"],
+["Top Round Roast Beef","New York-New York",0,.95,0,"san",13,"under $15","Roast beef sandwiches.","","Top Round Roast Beef New York New York"],
+["48th & Crepe","New York-New York",0,.95,0,"brk swt",12,"$15 or less","Sweet and savory crepes.","","48th and Crepe Las Vegas"],
+["TAP Sports Bar","MGM Grand",0,1,0,"bar bur",10,"$9.99","Burger and fries (normally $23). Add a beer for $4.99. Kids eat free with an adult meal.","Mon–Thu, 2–5 pm.","TAP Sports Bar MGM Grand"],
+["MGM Grand food court","MGM Grand",0,1,0,"piz asi mex chi bur",12,"~$12–18","Bonanno's pizza, Pan Asian Express, Tacos N' Ritas, Original Chicken Tender, Nathan's, Johnny Rockets.","Est.","MGM Grand food court"],
+["Pieology","MGM Grand",0,1,0,"piz",12,"$14.95","Build-your-own pizza, flat price. Two for $24.","","Pieology MGM Grand"],
+["Crack Shack","Park MGM",0,1.2,0,"chi",15,"~$15","Fried chicken sandwiches; fries $3.50.","","Crack Shack Park MGM"],
+["BetMGM Sportsbook bar","Park MGM",0,1.2,0,"bar bur",5,"$5 bites","Happy hour bar bites $5; cheeseburger and fries $16; drafts $7.77.","Happy hour for the $5 bites.","BetMGM Sportsbook Park MGM"],
+["How Ya Dough'n","The BLVD, across from Park MGM",0,1.25,.05,"piz",9,"$16–20 pie","12-inch pizza; split it and it's under $10 each.","","How Ya Dough'n Las Vegas BLVD"],
+
+["Pizza D'Italia","Harmon Corner, next to Planet Hollywood",1,1.45,.05,"piz",5,"$4.95 slice","Slices from $4.95.","","Pizza D'Italia Harmon Corner Las Vegas"],
+["Ketchup Premium Burger Bar","Miracle Mile Shops, Planet Hollywood",1,1.4,0,"bur bar",6,"$5.99","Burger and fries; hot dog plus a 12 oz beer $6.99.","Mon–Fri, 10 am–3 pm.","Ketchup Premium Burger Bar Miracle Mile Shops"],
+["Blondies","Miracle Mile Shops, Planet Hollywood",1,1.4,0,"brk bar",6,"$5.99","Weekday breakfast special. $20 all-you-can-drink, weekdays 3–6 pm.","Weekdays.","Blondies Sports Bar Miracle Mile Shops"],
+["La Salsa Cantina","Miracle Mile Shops, Planet Hollywood",1,1.4,0,"mex brk",7,"$6.99","Breakfast special ($9.99 weekends); taco salad $13.95.","Breakfast until noon. Some readers report prices crept up.","La Salsa Cantina Miracle Mile Shops"],
+["Rosa Mexicano","Planet Hollywood",1,1.4,0,"mex brk",8,"$8","\"Rise & Rosa\" breakfast.","Weekdays until 11 am.","Rosa Mexicano Planet Hollywood"],
+["Flights","Miracle Mile Shops, Planet Hollywood",1,1.4,0,"oth brk",8,"$7.99+","Posted specials: breakfast $7.99, lunch $8.99, dinner $9.99.","On a sign out front, not the website.","Flights Miracle Mile Shops Las Vegas"],
+["Earl of Sandwich","Planet Hollywood, casino floor",1,1.4,0,"san brk",10,"$9.99","Earl's Club $9.99, breakfast sandwiches $9.99, Italian $10.99, soup $5.","Open very late.","Earl of Sandwich Planet Hollywood"],
+["Miracle Eats food hall","Miracle Mile Shops, Planet Hollywood",1,1.4,0,"chi bur",14,"under $15","Dave's Hot Chicken, Irv's Burgers, plus tacos, pizza and bowls.","","Miracle Eats Miracle Mile Shops"],
+["Hot & Juicy Crawfish","Planet Hollywood",1,1.4,0,"oth",15,"~$15","Cajun seafood baskets.","","Hot N Juicy Crawfish Planet Hollywood"],
+["Proper Eats food hall","Aria",1,1.4,.15,"piz asi san brk bur chi",10,"~$10+","Pizzaoki slice just under $10; also ramen, Korean fried chicken, deli, burgers, sushi.","","Proper Eats Food Hall Aria"],
+["Secret Pizza","Cosmopolitan, 3rd floor, unmarked hallway",1,1.5,0,"piz",8,"~$7–10","New York slice. Look for the hallway lined with record covers.","Open till 2 am weekends.","Secret Pizza Cosmopolitan"],
+["Eggslut","Cosmopolitan",1,1.5,0,"brk",11,"$11","\"The Slut\" coddled egg; breakfast sandwiches about $12.","","Eggslut Cosmopolitan"],
+["District Donuts","Cosmopolitan, Block 16",1,1.5,0,"swt",5,"~$5","Donuts, about $5 each.","","District Donuts Cosmopolitan"],
+["Block 16 food hall","Cosmopolitan",1,1.5,0,"chi asi san",15,"~$15+","Hattie B's hot chicken sandwich $16.50, plus bowls and sandwiches.","","Block 16 Urban Food Hall Cosmopolitan"],
+["Bellagio Patisserie","Bellagio",1,1.65,0,"swt brk",6,"~$6","Pastries about $6; hot items $15 or less.","","Bellagio Patisserie"],
+["Brioche by Guy Savoy","Paris",1,1.7,0,"san brk swt",10,"under $15","Sandwiches and pastries.","","Brioche by Guy Savoy Paris Las Vegas"],
+["Café Belle Madeleine","Paris",1,1.7,0,"san",13,"under $15","Sandwiches.","","Cafe Belle Madeleine Paris Las Vegas"],
+["Bobby's Burgers","Paris",1,1.7,0,"bur",15,"~$15","Burgers.","","Bobby's Burgers Paris Las Vegas"],
+["Chilangos Tacos","Grand Bazaar Shops, Horseshoe",1,1.85,0,"mex",5,"≤$4.50 taco","Most tacos $4.50 or less. Two or three makes a meal.","","Chilangos Tacos Grand Bazaar Shops"],
+["Horseshoe food court","Horseshoe",1,1.85,0,"piz san asi bur",10,"~$10–15","Sbarro, Subway, Pan Asian Express, Nathan's.","Est.","Horseshoe Las Vegas food court"],
+["Dirt Dog","Grand Bazaar Shops, Horseshoe",1,1.85,0,"bur",10,"~$10","Hot dogs; chili dog $11.75.","","Dirt Dog Grand Bazaar Shops"],
+["Dave's Hot Chicken","Grand Bazaar Shops, Horseshoe",1,1.85,0,"chi",13,"$12.47","Slider and fries.","","Dave's Hot Chicken Grand Bazaar Shops"],
+["Istanbul Mediterranean","Grand Bazaar Shops, Horseshoe",1,1.85,0,"oth",15,"$15–20","Gyros and plates.","","Istanbul Mediterranean Grand Bazaar Shops"],
+["Horseshoe brunch buffet","Horseshoe",1,1.85,0,"brk oth",20,"$19.99","All-you-can-eat brunch: eggs, bacon, French toast, biscuits and gravy, brisket mac and cheese.","Daily 8 am–2 pm. Drinks extra.","Horseshoe Las Vegas brunch buffet"],
+
+["Brioche by Guy Savoy","Caesars Palace",2,2,0,"san brk swt",8,"under $10","Sandwiches under $10; pastries about $5.","","Brioche by Guy Savoy Caesars Palace"],
+["Pronto by Giada","Caesars Palace",2,2,0,"ita brk",15,"~$15","Italian café counter.","","Pronto by Giada Caesars Palace"],
+["Celebrity Food Hall","Caesars Palace",2,2,0,"bur chi mex piz",18,"$18–24","Bobby's Burgers, Chicken Guy, Tortazo, Cake Boss pizza.","Pricier than it looks.","Caesars Palace food hall"],
+["Flamingo food court","Flamingo",2,2.05,0,"piz bur chi",15,"~$15–22","Bonanno's pizza, Johnny Rockets, Nathan's, WingZone, Auntie Anne's.","Sandwich and fries ran $21.90.","Flamingo Las Vegas food court"],
+["Stage Door Casino","4000 Audrie St, behind the Flamingo",2,2.1,.2,"bur bar",5,"$5","Quarter-pound hot dog and a beer. Bottled beer $2.","Dive bar, cash is handy.","Stage Door Casino Las Vegas"],
+["Ellis Island Village Pub","4178 Koval Ln, behind Horseshoe",2,2,.45,"bur bar piz san oth",4,"$3.75+","Cheese slice $3.75, burger and fries $5.99, Italian subs $10–14, BBQ ribs (cheaper with free players card).","Has its own brewery.","Ellis Island Casino Las Vegas"],
+["In-N-Out Burger","LINQ Promenade",2,2.2,0,"bur",7,"~$7–10","Double-Double combo; shakes about $3–4.","Usually a line; it moves.","In-N-Out Burger LINQ Promenade"],
+["Haute Doggery","LINQ Promenade",2,2.2,0,"bur",6,"$5–8","Hot dogs from $5, most $7–8.","","Haute Doggery LINQ Promenade"],
+["Bojangles","LINQ Promenade",2,2.2,0,"chi brk",10,"~$10–15","Chicken and biscuits. Opened Oct 2026.","Est.","Bojangles LINQ Promenade"],
+["Dunkin'","LINQ",2,2.2,0,"brk",8,"~$10","Breakfast sandwich and coffee.","","Dunkin LINQ Las Vegas"],
+["Pin Up Pizza","Harrah's, Strip front",2,2.35,0,"piz",20,"$19.99","Two slices and a fountain drink.","","Pin Up Pizza Harrah's Las Vegas"],
+["Fulton Street food hall","Harrah's",2,2.35,0,"bur asi san",14,"~$14+","Bobby's Burgers, Chinese noodles, coffee and sandwiches.","Est.","Fulton Street Food Hall Harrah's"],
+["Casino Royale","Casino Royale, next to Venetian",2,2.45,0,"bur bar",4,"$3.99","Footlong hot dog $3.99, Chicago dog $6.29, $3 bottled beer, $5 cocktails. Denny's inside too.","White Castle here closed in 2026.","Casino Royale Las Vegas"],
+["Pizzeria Francesco's","Treasure Island",2,2.5,0,"piz",7,"$6.49 slice","Cheese slice; a shared pie works for two.","","Pizzeria Francesco's Treasure Island"],
+["Venetian food court","Venetian, Grand Canal Shoppes",2,2.6,0,"mex asi chi san bur piz",12,"~$12–16","Chipotle, Panda Express, Popeyes, Subway, Johnny Rockets, pizza, Indian and Filipino counters.","Est.","Venetian food court Grand Canal Shoppes"],
+["Flight Club","Grand Canal Shoppes, Venetian",2,2.6,0,"bar oth",10,"$2.70+","Oysters $2.70, shrimp cocktail $2.90, Buffalo chicken sliders $10.","Happy hour only.","Flight Club Grand Canal Shoppes"],
+["Brera Osteria","Grand Canal Shoppes, Venetian",2,2.6,0,"ita bar",9,"$9+","Wood-fired pizzas $12–16, meatballs $9, eggplant parm $14.","Happy hour, 2–5 pm.","Brera Osteria Grand Canal Shoppes"],
+["Carlo's Bakery","Venetian",2,2.6,0,"swt",5,"$5–6","Cake Boss pastries.","","Carlo's Bakery Venetian"],
+["Tacos & Beer","3900 Paradise Rd",2,2.05,1,"mex",5,"$5 taco","Beer-battered avocado or shrimp tacos.","About a mile east; rideshare or a long walk.","Tacos and Beer 3900 Paradise Rd Las Vegas"],
+
+["Siegel's Bagelmania","252 Convention Center Dr",3,3,.3,"brk san piz",10,"$10+","Pepperoni pizza bagel $10, Old School bagelwich $13.","Across from Wynn, a short walk east.","Siegel's Bagelmania Convention Center Dr"],
+["Tacos El Gordo","3041 Las Vegas Blvd S, north of Encore",3,3.15,0,"mex",4,"~$3.50–4","Adobada (al pastor) and asada tacos; sopes and mulitas about $9.","Sun–Thu 10 am–2 am, Fri–Sat to 4 am. Expect a line.","Tacos El Gordo 3041 Las Vegas Blvd S"],
+["Famous Foods Street Eats","Resorts World",3,3.2,.1,"asi chi oth",10,"$10–16","Peking duck buns and skewers $10–16; pho, ramen and noodles $15–22; Texas BBQ; hot chicken.","Group deal: 3 entrées $45, 4 for $55.","Famous Foods Street Eats Resorts World"],
+["Miami Slice","Fontainebleau",3,3.35,0,"piz",9,"$9 slice","Pepperoni slice.","","Miami Slice Fontainebleau Las Vegas"],
+["Chez Bon Bon","Fontainebleau",3,3.35,0,"san brk",14,"$14+","Steak hoagie $14; café items about $15.","Open 24 hours.","Chez Bon Bon Fontainebleau"],
+["Roadside Taco","Fontainebleau",3,3.35,0,"mex",19,"$19","Chicken quesadilla. Pricey; walk to El Gordo instead.","","Roadside Taco Fontainebleau"],
+["Slots A Fun","Next to Circus Circus",3,3.35,0,"bur bar oth",2,"$2","Hot dogs and shrimp cocktail, $2 each.","Bar, 24/7.","Slots A Fun Las Vegas"],
+["Circus Circus food court","Circus Circus",3,3.35,.1,"mex bur ita asi chi san brk oth",10,"~$10–15","New lineup: Chicho's Tacos, Parkway Burger, Miliana's Italian, Dragon 88, Chixies chicken, Salt & Batter fish and chips, Anthony's Deli, Krispy Kreme.","Rebuilt fall 2026; check it's open.","Circus Circus food court"],
+["Komol Thai","953 E Sahara Ave",3,3.65,1,"asi",13,"$13","Lunch special; tom kha soup $10.","About a mile east of SAHARA; rideshare.","Komol Thai 953 E Sahara Ave"],
+["Viva Las Arepas","1616 Las Vegas Blvd S, past the STRAT",3,4.4,0,"oth",9,"$9.49+","Venezuelan arepas: cheese $9.49, Reina Pepiada $11.","","Viva Las Arepas 1616 Las Vegas Blvd S"]
+].map(r=>({n:r[0],w:r[1],s:r[2],p:r[3],o:r[4],c:r[5].split(" "),lo:r[6],pt:r[7],d:r[8],nt:r[9],q:r[10]}));
+
+// When the listed price applies. Days 0=Sun..6=Sat; hours 24h, past 24 runs into the next morning. ";" separates windows.
+const T={"Public House|Luxor":"1,4,5 11-24","Buca di Beppo|Excalibur":"1-5 11-15","TAP Sports Bar|Excalibur":"1,4,5 11-24","TAP Sports Bar|MGM Grand":"1-4 14-17",
+"Ketchup Premium Burger Bar":"1-5 10-15","Blondies":"1-5 7-12","La Salsa Cantina":"0-6 7-12","Rosa Mexicano":"1-5 7-11",
+"Horseshoe brunch buffet":"0-6 8-14","Brera Osteria":"0-6 14-17","Tacos El Gordo":"0-4 10-26;5-6 10-28"};
+const rng=s=>s.split(",").flatMap(x=>{const[a,b]=x.split("-").map(Number);return b==null?[a]:Array.from({length:b-a+1},(_,i)=>a+i)});
+E.forEach(e=>{const t=T[e.n+"|"+e.w]??T[e.n];if(t)e.t=t.split(";").map(w=>{const[d,h="0-24"]=w.split(" ");const[a,b]=h.split("-").map(Number);return{d:new Set(rng(d)),a,b}})});
+const isOn=(e,n)=>{if(!e.t)return null;const hr=n.h+n.m/60;return e.t.some(w=>(w.d.has(n.d)&&hr>=w.a&&hr<Math.min(w.b,24))||(w.b>24&&w.d.has((n.d+6)%7)&&hr<w.b-24))};
+const DN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const SCN=[
+ {sec:0,near:"MGM Grand",cui:"bur",sort:"walk",d:2,tm:"15:30",x:"Tuesday 3:30 pm at MGM Grand, craving a burger. TAP's $9.99 burger and fries is on right now."},
+ {sec:3,near:"Encore",cui:"mex",sort:"walk",d:6,tm:"01:30",x:"1:30 am after a Friday night out, near Encore. Tacos El Gordo is still open until 4."},
+ {sec:1,near:"Planet Hollywood",cui:"brk",sort:"price",d:1,tm:"09:00",x:"Monday 9 am at Planet Hollywood, cheapest breakfast first. The $5.99–$8 morning specials are running."},
+ {sec:1,near:"Planet Hollywood",cui:"brk",sort:"price",d:6,tm:"13:00",x:"Same spot, Saturday 1 pm. The weekday breakfast deals are over, so they're greyed out and sink."},
+ {sec:2,near:"LINQ",cui:"all",sort:"price",d:0,tm:"19:00",x:"Sunday 7 pm on the LINQ Promenade, everything, cheapest first."}];
+
+// Entertainment: same fields as food. Genres: free show com mag mus rev exh ride ani shop
+const F=[
+["Welcome to Fabulous Las Vegas sign","5100 Las Vegas Blvd S, south of Mandalay Bay",0,-.45,0,"free",0,"Free","The classic photo. There's a small parking lot and usually a short line.","Best early morning or after dark.","Welcome to Fabulous Las Vegas sign"],
+["Michael Jackson ONE","Mandalay Bay",0,0,0,"show mus",99,"from $99","Cirque du Soleil set to Michael Jackson's music.","","Michael Jackson ONE Mandalay Bay"],
+["Shark Reef Aquarium","Mandalay Bay",0,0,0,"ani",34,"~$34","Sharks, rays, sea turtles and a walk-through tunnel. Kids 4–12 about $29.","Sun–Thu 10–8, Fri–Sat 10–10; last entry about an hour before close.","Shark Reef Aquarium Mandalay Bay"],
+["Luxor Sphinx and sky beam","Luxor",0,.35,0,"free",0,"Free","The Sphinx lit up and the beam from the top of the pyramid.","After sunset.","Luxor Las Vegas"],
+["Titanic: The Artifact Exhibition","Luxor",0,.35,0,"exh",43,"from ~$43","Recovered artifacts, including a large section of the hull.","Online deals often beat the $53 list price.","Titanic The Artifact Exhibition Luxor"],
+["Discovering King Tut's Tomb","Luxor",0,.35,0,"exh",36,"from $36","Replica of the tomb as Howard Carter found it.","","Discovering King Tut's Tomb Luxor"],
+["Blue Man Group","Luxor",0,.35,0,"show com",68,"from $68","Paint, PVC pipes and silent comedy.","$35 student rush on the day.","Blue Man Group Luxor"],
+["Carrot Top","Luxor",0,.35,0,"com",53,"from $53","Prop comedy.","","Carrot Top Luxor"],
+["Fantasy","Luxor",0,.35,0,"rev",39,"from $39","Long-running revue.","Adults only.","Fantasy Luxor"],
+["Australian Bee Gees Show","Excalibur",0,.7,0,"mus",45,"~$45","Tribute concert.","Mon and Wed–Sun, 6 pm.","Australian Bee Gees Show Excalibur"],
+["Excalibur castle","Excalibur",0,.7,0,"free",0,"Free","Castle towers and photos; the walking loop starts here.","","Excalibur Las Vegas"],
+["Big Apple Coaster","New York-New York",0,.95,0,"ride",26,"from $26","Coaster that loops around the skyline facade.","","Big Apple Coaster New York New York"],
+["Hershey's Chocolate World","New York-New York",0,.95,0,"shop free",0,"Free to browse","Two floors of chocolate, with a candy Statue of Liberty.","","Hershey's Chocolate World Las Vegas"],
+["KÀ","MGM Grand",0,1,0,"show",69,"from $69","Cirque du Soleil martial-arts epic on a tilting stage.","","KA Cirque du Soleil MGM Grand"],
+["Brad Garrett's Comedy Club","MGM Grand",0,1,0,"com",42,"from $42","Rotating stand-up lineup.","","Brad Garrett's Comedy Club MGM Grand"],
+["Tape Face","MGM Grand",0,1,0,"com",54,"from $54","Silent visual comedy with audience members.","","Tape Face MGM Grand"],
+["M&M's World and Coca-Cola Store","Showcase Mall, next to MGM Grand",0,1.05,0,"shop free",0,"Free","Four floors of M&M's; Coke tasting tray costs extra.","M&M's 9 am–midnight; Coca-Cola 9 am–11 pm.","M&M's World Las Vegas"],
+["Nathan Burton Comedy Magic","Showcase Mall, next to MGM Grand",0,1.05,0,"mag com",25,"$25–32","Afternoon comedy magic, good value.","Daily 2 pm and 4 pm.","Nathan Burton Comedy Magic Las Vegas"],
+["Marc Savard Comedy Hypnosis","Showcase Mall, next to MGM Grand",0,1.05,0,"com",28,"$28–35","Audience members get hypnotized.","Mon, Wed, Fri–Sun, 7 pm.","Marc Savard Comedy Hypnosis Las Vegas"],
+["FlyOver Las Vegas","Next to the Hard Rock Cafe, by MGM Grand",0,1.05,0,"ride",34,"from $34","Flying-theater ride over the American West.","","FlyOver Las Vegas"],
+["The Park","Between NYNY and Park MGM",0,1.15,0,"free",0,"Free","Outdoor walkway with shade trees and the Bliss Dance sculpture.","","The Park Las Vegas"],
+
+["ARTE Museum","CityCenter, 3716 Las Vegas Blvd S, 2nd floor",1,1.45,.1,"exh",40,"from $40","Immersive digital art rooms with sound and scent.","Daily 10 am–10 pm, last entry 9.","ARTE MUSEUM Las Vegas"],
+["Aria Fine Art Collection","Aria and CityCenter",1,1.4,.15,"free exh",0,"Free","Self-guided public art walk, including Nancy Rubins' Big Edge.","On the walking loop at 4:15 pm.","Aria Fine Art Collection"],
+["Cosmopolitan Chandelier and digital art","Cosmopolitan",1,1.5,0,"free exh",0,"Free","Three-story crystal Chandelier bar and the lobby's digital art columns.","","The Chandelier Cosmopolitan"],
+["Miracle Mile Rain Show and Lost City","Miracle Mile Shops, Planet Hollywood",1,1.4,0,"free",0,"Free","Indoor rainstorm show, plus a projection show on the hour.","Rain Show hourly at :30, 10:30 am–10:30 pm. Late shows may be after the mall closes.","Miracle Mile Shops rain show"],
+["The Mentalist","V Theater, Miracle Mile Shops, Planet Hollywood",1,1.4,0,"mag",28,"$28–34","Mind reading and magic.","Nightly 7:30 pm.","The Mentalist V Theater"],
+["V – The Ultimate Variety Show","V Theater, Miracle Mile Shops, Planet Hollywood",1,1.4,0,"rev",34,"$34–42","Acrobats, jugglers and stunts.","Nightly 7 and 8:30 pm.","V The Ultimate Variety Show"],
+["Popovich Comedy Pet Theater","V Theater, Miracle Mile Shops, Planet Hollywood",1,1.4,0,"com",29,"$29–35","Juggling and rescue-pet tricks.","Tue–Sat 2:30 pm.","Popovich Comedy Pet Theater"],
+["Chippendales","Planet Hollywood",1,1.4,0,"rev",76,"from $76","Male revue.","Adults only.","Chippendales Planet Hollywood"],
+["O","Bellagio",1,1.65,0,"show",125,"from $125","Cirque du Soleil in and on a giant pool.","","O Cirque du Soleil Bellagio"],
+["Bellagio Fountains","Bellagio",1,1.65,0,"free",0,"Free","Water show set to music on the lake.","Weekdays every 30 min 3–7:30 pm, then every 15 min to midnight. Weekends from noon.","Bellagio Fountains"],
+["Bellagio Conservatory","Bellagio",1,1.65,0,"free",0,"Free","Seasonal flower displays, plus the Chihuly glass ceiling in the lobby.","Open 24 hours, closed on a few changeover days.","Bellagio Conservatory"],
+["Eiffel Tower light show","Paris",1,1.7,0,"free",0,"Free","The tower lights up.","Every 30 min from dusk to midnight.","Eiffel Tower Paris Las Vegas"],
+["Eiffel Tower Viewing Deck","Paris",1,1.7,0,"ride",31,"from $31","Open-air deck looking down on the Bellagio fountains.","","Eiffel Tower Viewing Deck"],
+["Laugh Factory","Horseshoe",1,1.85,0,"com",32,"$32–45","Stand-up club.","Nightly, usually 8:30 and 10:30 pm.","Laugh Factory Horseshoe Las Vegas"],
+["Real Bodies","Horseshoe",1,1.85,0,"exh",35,"from $35","Preserved human bodies, a science exhibit.","","Real Bodies Horseshoe Las Vegas"],
+["Comedy Cellar","Rio, about a mile west across I-15",1,1.85,.9,"com",32,"$32–44","New York club's Vegas room.","Rideshare.","Comedy Cellar Rio Las Vegas"],
+["WOW, The Vegas Spectacular","Rio, about a mile west across I-15",1,1.85,.9,"show rev",45,"from $45","Water, acrobatics and stunts.","Rideshare.","WOW The Vegas Spectacular Rio"],
+["Penn & Teller","Rio, about a mile west across I-15",1,1.85,.9,"mag com",58,"from $58","The long-running magic duo.","Rideshare. Check dates; some get cancelled.","Penn and Teller Rio"],
+
+["Fall of Atlantis and aquarium","Forum Shops, Caesars Palace",2,2,0,"free ani",0,"Free","Animatronic fire-and-water show beside a 50,000-gallon aquarium.","Thu–Mon, on the hour noon–8 pm; dark Tue–Wed. On the walking loop at 2 pm.","Fall of Atlantis Forum Shops"],
+["Absinthe","Caesars Palace",2,2,0,"rev com",123,"from $123","Raunchy acrobatics and comedy in a tent.","Adults only.","Absinthe Caesars Palace"],
+["Flamingo Wildlife Habitat","Flamingo",2,2.05,0,"free ani",0,"Free","Real flamingos, pelicans, koi and turtles.","Daily 7 am–8 pm.","Flamingo Wildlife Habitat"],
+["Piff the Magic Dragon","Flamingo",2,2.05,0,"mag com",42,"from $42","Deadpan magic with a chihuahua.","","Piff the Magic Dragon Flamingo"],
+["X Burlesque","Flamingo",2,2.05,0,"rev",47,"from $47","Burlesque revue.","Adults only.","X Burlesque Flamingo"],
+["High Roller","LINQ Promenade",2,2.2,0,"ride",23,"from $23","30-minute ride on the giant observation wheel.","Daytime tickets are cheaper.","High Roller LINQ"],
+["Fly LINQ zipline","LINQ Promenade",2,2.2,0,"ride",41,"from $41","Zipline down the Promenade toward the High Roller.","","Fly LINQ Zipline"],
+["Farrell Dillon Comedy Magic","Magicians Room, LINQ",2,2.2,0,"mag",27,"$27–40","Close-up sleight of hand.","Mon and Thu–Sun, 4:30 pm.","Farrell Dillon Comedy Magic LINQ"],
+["LINQ Promenade and Carnaval Court","LINQ and Harrah's",2,2.25,0,"free shop",0,"Free","Open-air street of shops; Carnaval Court has live bands at night. Socks & Bottoms for themed socks.","","LINQ Promenade"],
+["Mystère","Treasure Island",2,2.5,0,"show",77,"from $77","Cirque du Soleil's original Vegas show.","","Mystere Treasure Island"],
+["Venetian canals and St. Mark's Square","Venetian and Palazzo",2,2.6,0,"free",0,"Free","Painted-sky canals and the Palazzo waterfall atrium.","","St Mark's Square Venetian"],
+["Gondola ride","Venetian",2,2.6,0,"ride",39,"~$39","Shared gondola with a singing gondolier. Private for two about $156.","Indoor 10 am–11 pm (midnight Fri–Sat).","Venetian gondola rides"],
+["Atomic Saloon Show","Venetian",2,2.6,0,"rev com",54,"from ~$54","Raunchy Western circus.","Adults only.","Atomic Saloon Show Venetian"],
+["Shin Lim","Palazzo",2,2.7,0,"mag",54,"from $54","Close-up card magic on a big screen.","","Shin Lim Palazzo"],
+["The Wizard of Oz at Sphere","Sphere, behind the Venetian",2,2.6,.3,"show",104,"from $104","The film reworked for Sphere's wraparound screen, with wind and effects.","Runs daily.","Sphere Las Vegas"],
+["Sphere exterior","Sphere, behind the Venetian",2,2.6,.2,"free",0,"Free","The giant LED globe, best from the Venetian or LINQ after dark.","","Sphere Las Vegas"],
+
+["Lake of Dreams","Wynn",3,2.9,0,"free",0,"Free","Light, water and puppetry show; watch from the North Show Terrace.","Every 30 min from dusk to 11:30 pm.","Lake of Dreams Wynn"],
+["Circus acts","Circus Circus",3,3.35,0,"free",0,"Free","Free acrobat and circus acts on the midway stage.","Daily from 1:30 pm Mon–Thu, from 11:30 am Fri–Sun.","Circus Circus Las Vegas"],
+["AREA15","3215 S Rancho Dr, west across I-15",3,3.2,1,"exh ride",15,"Free entry","Free to walk in; rides and art spaces cost extra. Eye Dropper ride from $15. Museum of Ice Cream opened here in 2026 (closed Tuesdays; passes that include it from $121).","Rideshare.","AREA15 Las Vegas"],
+["Magic Mike Live","SAHARA",3,3.65,0,"rev",55,"from $55","Male revue.","Adults only.","Magic Mike Live SAHARA"],
+["L.A. Comedy Club","Dragon Room, STRAT",3,4.1,0,"com",25,"$25–35","Stand-up, three shows a night.","Nightly 6, 8 and 10 pm.","LA Comedy Club STRAT"],
+["ROUGE","STRAT",3,4.1,0,"rev",30,"from $30","Topless revue.","Adults only. $30 on slow nights, about $50 usually.","ROUGE STRAT"],
+["STRAT SkyPod and thrill rides","STRAT",3,4.1,0,"ride",21,"from $21","Observation decks at the top of the tower; the edge rides cost extra.","Fees extra.","STRAT SkyPod"],
+["SkyJump","STRAT",3,4.1,0,"ride",104,"from $104","Controlled free-fall off the tower.","","SkyJump STRAT"]
+].map(r=>({n:r[0],w:r[1],s:r[2],p:r[3],o:r[4],c:r[5].split(" "),lo:r[6],pt:r[7],d:r[8],nt:r[9],q:r[10]}));
+const GEN=[["all","Everything"],["free","Free"],["show","Big shows"],["com","Comedy"],["mag","Magic"],["mus","Music"],["rev","Variety & revue"],["exh","Exhibits & art"],["ride","Rides & views"],["ani","Animals"],["shop","Fun shops"]];
+const WALK=[
+["Morning: east side, heading north"],
+["9:00","Excalibur","Castle photos while it's cool.","Excalibur"],
+["9:15","Bridges to NYNY, then across to MGM Grand","The Brooklyn Bridge and Statue of Liberty look best from the bridges. Hershey's comes tonight.","New York-New York"],
+["9:30","M&M's World and the Coca-Cola Store","M&M's opens at 9.","MGM Grand"],
+["10:00","Miracle Mile Shops","Shops open at 10. Rain Show at 10:30, Lost City projection show on the hour. Pop Mart, Rocket Fizz, Oculus Sunglass Boutique.","Planet Hollywood"],
+["11:15","Flamingo Wildlife Habitat","Walk north past Paris and Horseshoe.","Flamingo"],
+["11:45","LINQ Promenade and Carnaval Court","Quiet by day. A daytime High Roller ticket is the cheaper one (optional). Socks & Bottoms for themed socks.","LINQ"],
+["12:20","Venetian and Palazzo","St. Mark's Square, the Grand Canal and the Palazzo waterfall atrium. Keep lunch light; tea is at 3.","Venetian"],
+["Afternoon: west side, heading south"],
+["1:20","Cross to TI, walk south to the Forum Shops","About 15 minutes outdoors, the hottest walk of the day. Grab a cab if anyone is fading.","Treasure Island"],
+["1:45","Forum Shops","Fall of Atlantis at 2:00 with the aquarium beside it. Kemo Sabe, Bucherer 1888, the spiral escalator.","Caesars Palace"],
+["2:30","Caesars to Bellagio, then Aria Express tram to Crystals","You'll come back to Bellagio once the fountains are running.","Bellagio"],
+["3:00","Peacock Alley tea, Waldorf Astoria 23rd floor","Afternoon tea, 3 pm seating. Reserve it.","Aria"],
+["4:15","Aria Fine Art Collection","Free self-guided walk: Nancy Rubins' Big Edge, Tony Cragg's columns.","Aria"],
+["4:45","Cosmopolitan","The Chandelier and the lobby's digital art. CRSVR, AllSaints and RetroSpecs & Co on the 2nd floor.","Cosmopolitan"],
+["5:15","Bellagio","Conservatory, Chihuly ceiling, chocolate fountain. Fountain shows at 5:30 and 6:00.","Bellagio"],
+["Evening: south end"],
+["6:05","Aria Express tram to Park MGM","The Park and Eataly.","Park MGM"],
+["6:35","New York-New York","Hershey's Chocolate World and the skyline facade.","New York-New York"],
+["7:00","Free tram, Excalibur to Mandalay Bay","","Excalibur"],
+["7:10","Shark Reef Aquarium","Book the last evening entry, around 7. About $30–34 per adult.","Mandalay Bay"],
+["8:00","Mandalay Place to Luxor","Sunset is around 8, so the Sphinx is lit and the beam is coming on. Guinness Store on the way.","Luxor"],
+["8:30","Rideshare, Luxor to Wynn","The tram doesn't go that far north.","Luxor"],
+["Night: Wynn and Bellagio"],
+["8:45","Dinner at Wynn, then Lake of Dreams","Free from the North Show Terrace. Shows every 30 min from dusk to 11:30; aim for 10:00.","Wynn"],
+["10:15","Rideshare, Wynn to Bellagio","","Wynn"],
+["10:30","Bellagio fountains at night","Every 15 minutes until midnight.","Bellagio"],
+["11:00","Aria Express to Park MGM, walk home","Through NYNY to Excalibur. Done around 11:30.","Park MGM"]];
+const MUST=[["Book ahead","Peacock Alley tea at the 3 pm seating, and Shark Reef's last evening entry (about 7 pm)."],["Costs money","Shark Reef, the tea, the optional High Roller and two rideshares. The rest is free."],["Heat","Long outdoor walks fall before noon, except the 15-minute TI to Caesars leg at 1:20."],["Recheck the week before","Atlantis, Rain Show and Lake of Dreams times, and Shark Reef's last entry."]];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={mode:"eat",maxw:20,sec:1,near:"",cat:{eat:"all",fun:"all"},sort:"walk",pmin:"",pmax:"",demo:false,dd:2,dt:"15:30",sc:-1};
+try{const s=JSON.parse(localStorage.getItem("ce-state")||"{}");if(s.cui&&!s.cat){s.cat={eat:s.cui,fun:"all"}}Object.assign(st,s)}catch(e){}
+const save=()=>{try{localStorage.setItem("ce-state",JSON.stringify(st))}catch(e){}};
+
+const maxw=document.getElementById("maxw"),near=document.getElementById("near"),chips=document.getElementById("chips"),list=document.getElementById("list"),sortEl=document.getElementById("sort"),pmin=document.getElementById("pmin"),pmax=document.getElementById("pmax"),countEl=document.getElementById("count");
+const walk=(e,sp)=>{const dp=Math.abs(e.p-sp[1]);if(dp<.08&&e.o<.2&&e.w.includes(sp[0]))return 0;return Math.max(4,Math.round((dp+e.o)*20+3))};
+const data=()=>st.mode==="fun"?F:E;
+const cats=()=>st.mode==="fun"?GEN:CUI;
+
+function drawNear(){
+ if(!SPOTS.some(x=>x[0]===st.near))st.near=(SPOTS.find(x=>x[2]===st.sec)||SPOTS[0])[0];
+ st.sec=SPOTS.find(x=>x[0]===st.near)[2];
+ near.innerHTML=SECS.map((g,i)=>`<optgroup label="${g.n}">`+SPOTS.filter(x=>x[2]===i).map(x=>`<option${x[0]===st.near?" selected":""}>${esc(x[0])}</option>`).join("")+`</optgroup>`).join("");
+}
+const here=()=>{const sp=SPOTS.find(x=>x[0]===st.near);return data().map(e=>({...e,m:walk(e,sp)})).filter(e=>e.m<=st.maxw)};
+function drawChips(){
+ const inSec=here(),m=st.mode==="fun"?"fun":"eat";
+ chips.innerHTML=cats().filter(([k])=>k==="all"||inSec.some(e=>e.c.includes(k))).map(([k,l])=>`<button data-c="${k}" aria-pressed="${st.cat[m]===k}">${l}</button>`).join("");
+ if(!chips.querySelector('[aria-pressed=true]')){st.cat[m]="all";chips.querySelector('[data-c=all]').setAttribute("aria-pressed","true")}
+ document.getElementById("cuil").textContent=st.mode==="fun"?"2. What kind of fun?":"2. What sounds good?";
+}
+function drawList(){
+ if(st.mode==="walk")return;
+ const sp=SPOTS.find(x=>x[0]===st.near),n=now(),m=st.mode,cat=st.cat[m];
+ const lo=st.pmin===""?-1:+st.pmin,hi=st.pmax===""?Infinity:+st.pmax;
+ let r=here().filter(e=>(cat==="all"||e.c.includes(cat))&&e.lo>=lo&&e.lo<=hi).map(e=>({...e,on:m==="eat"?isOn(e,n):null}));
+ const k={walk:(a,b)=>a.m-b.m||a.lo-b.lo,price:(a,b)=>a.lo-b.lo||a.m-b.m,pricey:(a,b)=>b.lo-a.lo||a.m-b.m,name:(a,b)=>a.n.localeCompare(b.n)}[st.sort]||((a,b)=>a.m-b.m);
+ r.sort((a,b)=>(a.on===false)-(b.on===false)||k(a,b));
+ const cheapest=Math.min(...r.filter(e=>e.on!==false).map(e=>e.lo));
+ const what=m==="fun"?"things to do":"places to eat";
+ countEl.textContent=r.length?`${r.length} ${what} `+(st.maxw<999?`within ${st.maxw} min of ${st.near}`:"on the whole Strip")+(st.pmin!==""||st.pmax!==""?`, $${st.pmin||0} to ${st.pmax===""?"any price":"$"+st.pmax}`:""):"";
+ list.innerHTML=r.length?r.map(e=>`<article class="card${e.on===false?" off":""}">
+<h3>${esc(e.n)}</h3>
+<div class="price">${esc(e.pt)}${e.lo===cheapest&&e.lo>0?'<small>cheapest here</small>':''}</div>
+<div class="where">${esc(e.w)}</div>
+<p class="what">${esc(e.d)}</p>
+${e.nt?`<p class="note">${esc(e.nt)}</p>`:""}
+<div class="walk">${e.on===true?'<span class="badge">On now</span>':e.on===false?'<span class="badge off">Not on right now</span>':""}<span class="m">${e.m===0?"In this casino":"~"+e.m+" min walk"}</span><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.q+", Las Vegas, NV")}" target="_blank" rel="noopener">Directions</a></div>
+</article>`).join(""):`<div class="empty">Nothing matches. Try another ${m==="fun"?"genre":"cuisine"}, a wider price range or a longer walk.</div>`;
+}
+function drawWalk(){
+ document.getElementById("must").innerHTML=MUST.map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join("");
+ document.getElementById("steps").innerHTML=WALK.map(x=>x.length===1?`<li class="ph">${x[0]}</li>`:`<li><span class="tm">${x[0]}</span><div><h3>${esc(x[1])}</h3>${x[2]?`<p>${esc(x[2])}</p>`:""}<div class="go"><button class="ghost" data-go="eat" data-at="${esc(x[3])}">Eats nearby</button><button class="ghost" data-go="fun" data-at="${esc(x[3])}">Fun nearby</button></div></div></li>`).join("");
+}
+function drawMode(){
+ for(const b of document.querySelectorAll(".modes button"))b.setAttribute("aria-pressed",b.dataset.m===st.mode);
+ const w=st.mode==="walk";
+ document.getElementById("browse").hidden=w;document.getElementById("walk").hidden=!w;
+ document.getElementById("budget").hidden=st.mode!=="eat";document.getElementById("tips").hidden=st.mode!=="eat";
+ sortEl.value=st.sort;maxw.value=String(st.maxw);pmin.value=st.pmin;pmax.value=st.pmax;
+}
+function now(){
+ if(st.demo){const[h,m]=(st.dt||"12:00").split(":").map(Number);return{d:+st.dd,h,m}}
+ const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Los_Angeles",weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+ return{d:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday),h:+p.hour%24,m:+p.minute};
+}
+const fmt=n=>`${DN[n.d]} ${(n.h%12)||12}:${String(n.m).padStart(2,"0")} ${n.h<12?"am":"pm"}`;
+const demoEl=document.getElementById("demo"),clockT=document.getElementById("clock-t"),dday=document.getElementById("d-day"),dtime=document.getElementById("d-time"),scn=document.getElementById("scn"),demoOn=document.getElementById("demo-on");
+function drawClock(){
+ const n=now();
+ clockT.textContent=(st.demo?"Demo: pretending it's ":"Right now in Vegas: ")+fmt(n);
+ demoEl.hidden=!st.demo;demoOn.hidden=st.demo;
+ dday.value=String(st.dd);dtime.value=st.dt;
+ scn.textContent=st.demo&&st.sc>=0?`Sample ${st.sc+1} of ${SCN.length}: ${SCN[st.sc].x}`:st.demo?"Tap Next sample moment for a guided example, or set your own day and time.":"";
+}
+function all(){drawMode();drawNear();drawChips();drawList();drawClock();save()}
+demoOn.addEventListener("click",()=>{st.demo=true;st.sc=-1;all();demoEl.scrollIntoView({block:"nearest"})});
+document.getElementById("d-off").addEventListener("click",()=>{st.demo=false;st.sc=-1;all()});
+dday.addEventListener("change",()=>{st.dd=+dday.value;st.sc=-1;all()});
+dtime.addEventListener("input",()=>{if(dtime.value){st.dt=dtime.value;st.sc=-1;all()}});
+document.getElementById("d-next").addEventListener("click",()=>{st.sc=(st.sc+1)%SCN.length;const s=SCN[st.sc];Object.assign(st,{mode:"eat",sec:s.sec,near:s.near,sort:s.sort,pmin:"",pmax:"",dd:s.d,dt:s.tm});st.cat.eat=s.cui;all()});
+if(location.hash==="#demo")st.demo=true;
+setInterval(()=>{if(!st.demo){drawClock();drawList()}},60000);
+
+// Approximate casino coordinates (main entrance area), used only to find the nearest one.
+const LL={"Mandalay Bay":[36.0919,-115.1750],"Luxor":[36.0955,-115.1761],"Excalibur":[36.0988,-115.1754],"New York-New York":[36.1024,-115.1745],"MGM Grand":[36.1024,-115.1695],"Park MGM":[36.1045,-115.1760],"Aria":[36.1073,-115.1766],"Planet Hollywood":[36.1100,-115.1713],"Cosmopolitan":[36.1097,-115.1738],"Bellagio":[36.1126,-115.1767],"Paris":[36.1125,-115.1707],"Horseshoe":[36.1144,-115.1695],"Caesars Palace":[36.1162,-115.1745],"Flamingo":[36.1162,-115.1709],"LINQ":[36.1179,-115.1701],"Harrah's":[36.1196,-115.1706],"Treasure Island":[36.1247,-115.1721],"Venetian":[36.1215,-115.1696],"Palazzo":[36.1240,-115.1690],"Wynn":[36.1265,-115.1660],"Encore":[36.1290,-115.1645],"Resorts World":[36.1340,-115.1665],"Fontainebleau":[36.1368,-115.1600],"Circus Circus":[36.1375,-115.1650],"Sahara":[36.1420,-115.1570],"STRAT":[36.1475,-115.1566]};
+const mi=(a,b)=>{const k=Math.PI/180,x=(b[1]-a[1])*k*Math.cos((a[0]+b[0])/2*k),y=(b[0]-a[0])*k;return Math.hypot(x,y)*3959};
+const gpsBtn=document.getElementById("gps"),gpsMsg=document.getElementById("gpsmsg");
+gpsBtn.addEventListener("click",()=>{
+ if(!navigator.geolocation){gpsMsg.textContent="This browser can't share location. Pick your spot instead.";return}
+ gpsMsg.textContent="Finding you…";
+ try{navigator.geolocation.getCurrentPosition(pos=>{
+  const me=[pos.coords.latitude,pos.coords.longitude];
+  let best=null,bd=Infinity;for(const k in LL){const d=mi(me,LL[k]);if(d<bd){bd=d;best=k}}
+  if(bd>1.5){gpsMsg.textContent=`You're about ${bd<50?bd.toFixed(1):Math.round(bd)} miles from the Strip, so I left the picker as it was.`;return}
+  st.near=best;all();
+  gpsMsg.textContent=`Closest to ${best}${bd>.15?`, about ${Math.max(1,Math.round(bd*20))} min walk away`:""}.`;
+ },err=>{gpsMsg.textContent=err&&err.code===1?"Location is blocked. Allow it in your browser settings, or pick your spot instead.":"Couldn't get a location fix. Pick your spot instead."},{enableHighAccuracy:true,timeout:15000,maximumAge:60000})}catch(e){gpsMsg.textContent="Location isn't available here. Pick your spot instead."}
+});
+maxw.addEventListener("change",()=>{st.maxw=+maxw.value;drawChips();drawList();save()});
+near.addEventListener("change",()=>{st.near=near.value;all()});
+chips.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;st.cat[st.mode==="fun"?"fun":"eat"]=b.dataset.c;drawChips();drawList();save()});
+sortEl.addEventListener("change",()=>{st.sort=sortEl.value;drawList();save()});
+const setP=()=>{st.pmin=pmin.value;st.pmax=pmax.value;drawList();save()};
+pmin.addEventListener("input",setP);pmax.addEventListener("input",setP);
+document.getElementById("pclr").addEventListener("click",()=>{pmin.value="";pmax.value="";setP()});
+document.querySelector(".modes").addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;st.mode=b.dataset.m;all()});
+document.getElementById("steps").addEventListener("click",ev=>{const b=ev.target.closest("button[data-go]");if(!b)return;const sp=SPOTS.find(x=>x[0]===b.dataset.at);if(!sp)return;Object.assign(st,{mode:b.dataset.go,sec:sp[2],near:sp[0]});all();window.scrollTo({top:0})});
+drawWalk();all();
+
+// budget
+const ids=["b-total","b-vdays","b-tdays","b-tday","b-free"];
+try{const b=JSON.parse(localStorage.getItem("ce-budget")||"{}");ids.forEach(i=>{if(b[i]!=null)document.getElementById(i).value=b[i]})}catch(e){}
+function budget(){
+ const v=Object.fromEntries(ids.map(i=>[i,Math.max(0,+document.getElementById(i).value||0)]));
+ try{localStorage.setItem("ce-budget",JSON.stringify(v))}catch(e){}
+ const left=v["b-total"]-v["b-tdays"]*v["b-tday"]+v["b-free"];
+ const per=v["b-vdays"]?left/v["b-vdays"]:0;
+ document.getElementById("b-out").textContent="$"+Math.round(per);
+ const day=[["Breakfast",16,"two breakfast sandwiches or $5.99 specials"],["Lunch",24,"tacos, slices or a food court"],["Dinner",44,"food hall or a happy-hour deal"],["Water & snacks",16,"from CVS or ABC Stores"]];
+ const tot=day.reduce((a,x)=>a+x[1],0);
+ const max=Math.max(per,tot,1);
+ document.getElementById("b-bars").innerHTML=day.map(x=>`<div class="bar"><span>${x[0]}</span><div class="t"><i style="width:${x[1]/max*100}%"></i></div><span>$${x[1]}</span></div>`).join("")+
+ `<div class="bar"><b>Typical day</b><div class="t"><i style="width:${tot/max*100}%"></i></div><b>$${tot}</b></div><div class="bar"><b>Your budget</b><div class="t"><i style="width:${Math.max(0,per)/max*100}%;background:#fff"></i></div><b>$${Math.round(per)}</b></div>`;
+ const spare=Math.round((per-tot)*v["b-vdays"]);
+ document.getElementById("b-note").textContent=per<=0?"Travel days use up the whole budget; lower the travel-day amount.":spare>=0?`A typical cheap-eats day for two runs about $${tot} with tax. Eating like that leaves about $${spare} over the trip for a nicer dinner or two.`:`A typical cheap-eats day for two runs about $${tot}, so you'd be about $${-spare} over across the trip. Lean on the $5–10 deals and happy hours.`;
+}
+ids.forEach(i=>document.getElementById(i).addEventListener("input",budget));budget();
+}
+</script>
+</body>
+</html>
